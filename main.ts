@@ -1,44 +1,16 @@
-// make.fun entry: Standup Alibi Sprint
-// Writes a single-sentence excuse for missing the morning standup.
-
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The apology: own it up front.
-const APOLOGY = "Sorry I missed standup — ";
-// The escalation: the alarm clock has finally organised.
-const WALKOUT = "my alarm staged a walkout after 9,412 consecutive unpaid mornings, ";
-// The kicker: it didn't leave empty-handed.
-const SEVERANCE = "and it took the snooze button as severance.";
+// Join the three standup sections with single spaces to preserve the exact entry text.
+const yesterday = "Yesterday: closed 41 tickets, 0 thanked me.";
+const today = "Today: rewriting the one ticket that mattered.";
+const blocked = "Blocked: standup started 9 minutes ago and I am the standup.";
+const entry = [yesterday, today, blocked].join(" ");
 
-const ENTRY = APOLOGY + WALKOUT + SEVERANCE;
-
-// Spec limits, counted in Unicode code points (so "—" counts once).
-const MIN_CHARS = 1;
-const MAX_CHARS = 180;
-
-// Every character that can end a line: LF, VT, FF, CR, NEL, LS, PS.
-const LINE_BREAK = /[\n\v\f\r\u0085\u2028\u2029]/u;
-
-/** Throws if `text` breaks any rule of the one-sentence spec. */
-function validateEntry(text: string): void {
-  const length = [...text].length;
-  if (length < MIN_CHARS || length > MAX_CHARS) {
-    throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${length}`);
-  }
-  if (LINE_BREAK.test(text)) {
-    throw new Error("entry must be a single line");
-  }
-  if (text.trim() === "") {
-    throw new Error("entry must not be whitespace-only");
-  }
-  if (text !== text.trim()) {
-    throw new Error("entry must not have leading or trailing whitespace");
-  }
+if (!entry || /[\r\n\u2028\u2029]/u.test(entry) || Array.from(entry).length > 160) {
+  throw new Error("Entry must be non-empty, single-line, and at most 160 characters.");
 }
 
-validateEntry(ENTRY);
-
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY + "\n", "utf8");
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), `${entry}\n`, "utf8");
