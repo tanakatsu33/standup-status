@@ -1,14 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Join the three standup sections with single spaces to preserve the exact entry text.
-const yesterday = "Yesterday: closed 41 tickets, 0 thanked me.";
-const today = "Today: rewriting the one ticket that mattered.";
-const blocked = "Blocked: standup started 9 minutes ago and I am the standup.";
-const entry = [yesterday, today, blocked].join(" ");
+// Keep the three standup sections readable while preserving exact spacing.
+const entry = [
+  "Shipped: 214 invoices reconciled.",
+  "Building: a refund bot that says sorry in nine languages.",
+  "Blocked: finance renamed the sheet final_v27; v26 has the money.",
+].join(" ");
 
-if (!entry || /[\r\n\u2028\u2029]/u.test(entry) || Array.from(entry).length > 160) {
-  throw new Error("Entry must be non-empty, single-line, and at most 160 characters.");
+if (entry.length === 0 || /[\r\n\u2028\u2029]/u.test(entry) || Array.from(entry).length > 160) {
+  throw new Error("Entry must be nonempty, single-line, and at most 160 characters.");
 }
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
